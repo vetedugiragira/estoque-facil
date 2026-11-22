@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estoque Fácil · Gestão de produtos e vendas</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="layout">
+<aside>
+<div>
+<div class="brand">
+<span class="brand-icon">▦</span>estoque fácil</div>
+<small>Mais controle. Menos planilhas.</small>
+</div>
+<nav>
+<button class="active" data-tab="overview">◫ Visão geral</button>
+<button data-tab="products">▦ Produtos</button>
+<button data-tab="sales">▤ Vendas</button>
+<button data-tab="movements">⇄ Movimentações</button>
+<button data-tab="suppliers">♧ Fornecedores</button>
+</nav>
+<div class="sidebar-note">Dados armazenados no SQLite<br>Valores em reais · BRL<button id="logout" hidden>Sair do painel</button>
+</div>
+</aside>
+<main>
+<div class="top">
+<span>Workspace / Gestão comercial</span>
+<span class="tag">Controle de estoque</span>
+</div>
+<div class="heading">
+<div>
+<div class="eyebrow">Sua operação, organizada</div>
+<h1>Tudo no lugar. Negócio em dia.</h1>
+<p>Do produto na prateleira à próxima venda.</p>
+</div>
+<div class="actions">
+<button id="add-product">+ Produto</button>
+<button class="primary" id="add-sale">+ Nova venda</button>
+</div>
+</div>
+<section class="metrics" id="metrics">
+</section>
+<section id="overview">
+<div class="two-col">
+<div class="card">
+<div class="card-head">
+<div>
+<h2>Vendas nos últimos 7 dias</h2>
+<p>Receita de vendas não canceladas</p>
+</div>
+<span class="badge" id="week-total">
+</span>
+</div>
+<div class="pad">
+<div id="chart" class="bars" aria-label="Receita por dia">
+</div>
+<div class="legend" id="chart-labels">
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-head">
+<h2>Precisa de reposição</h2>
+<span class="badge warn" id="low-count">
+</span>
+</div>
+<div class="pad" id="low-stock">
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-head">
+<div>
+<h2>Vendas recentes</h2>
+<p>Últimos pedidos registrados</p>
+</div>
+<button data-go="sales">Ver todas</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Venda</th>
+<th>Cliente</th>
+<th>Data</th>
+<th>Total</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody id="recent-sales">
+</tbody>
+</table>
+</div>
+</div>
+<div class="banner" id="demo-banner" hidden>Comece cadastrando seus produtos ou <button class="link-button" id="demo">carregue dados fictícios de demonstração</button>.</div>
+</section>
+<section id="products" hidden>
+<div class="card">
+<div class="card-head">
+<div>
+<h2>Catálogo de produtos</h2>
+<p>Entradas e saídas mantêm o histórico do saldo.</p>
+</div>
+<button id="export-products">Exportar CSV</button>
+</div>
+<div class="filters">
+<input id="search" placeholder="Buscar por produto ou SKU" aria-label="Buscar produtos">
+<select id="category" aria-label="Categoria">
+</select>
+<select id="stock-filter" aria-label="Situação do estoque">
+<option value="all">Todos os saldos</option>
+<option value="low">Estoque baixo</option>
+<option value="zero">Sem estoque</option>
+</select>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Produto</th>
+<th>Categoria</th>
+<th>Custo</th>
+<th>Preço</th>
+<th>Saldo</th>
+<th>Ações</th>
+</tr>
+</thead>
+<tbody id="product-rows">
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="sales" hidden>
+<div class="card">
+<div class="card-head">
+<h2>Vendas registradas</h2>
+<span class="muted">Até 200 mais recentes</span>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Venda</th>
+<th>Cliente / itens</th>
+<th>Data</th>
+<th>Total</th>
+<th>Estado</th>
+<th>Ações</th>
+</tr>
+</thead>
+<tbody id="sale-rows">
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="movements" hidden>
+<div class="card">
+<div class="card-head">
+<div>
+<h2>Movimentações</h2>
+<p>Até 200 mais recentes. O CSV inclui todo o histórico.</p>
+</div>
+<button id="export-movements">Exportar CSV</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Produto</th>
+<th>Motivo</th>
+<th>Quantidade</th>
+<th>Saldo após</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody id="movement-rows">
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="suppliers" hidden>
+<div class="card">
+<div class="card-head">
+<h2>Fornecedores</h2>
+<button class="primary" id="add-supplier">+ Fornecedor</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Fornecedor</th>
+<th>Contato / observação</th>
+</tr>
+</thead>
+<tbody id="supplier-rows">
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<footer>Gestão interna de produtos e vendas. Não emite nota fiscal nem processa pagamentos.</footer>
+</main>
+</div>
+<dialog id="product-dialog">
+<h2 id="product-title">Novo produto</h2>
+<form id="product-form">
+<input id="product-id" type="hidden">
+<label for="product-name">Nome</label>
+<input id="product-name" required maxlength="100">
+<div class="form-grid">
+<div>
+<label for="sku">SKU</label>
+<input id="sku" required maxlength="40">
+</div>
+<div>
+<label for="product-category">Categoria</label>
+<input id="product-category" required maxlength="50">
+</div>
+<div>
+<label for="cost">Custo unitário (R$)</label>
+<input id="cost" type="number" min="0" max="100000" step="0.01" required>
+</div>
+<div>
+<label for="price">Preço de venda (R$)</label>
+<input id="price" type="number" min="0" max="100000" step="0.01" required>
+</div>
+<div id="quantity-field">
+<label for="quantity">Saldo inicial</label>
+<input id="quantity" type="number" min="0" max="1000000" step="1" value="0" required>
+</div>
+<div>
+<label for="minimum">Estoque mínimo</label>
+<input id="minimum" type="number" min="0" max="1000000" step="1" value="5" required>
+</div>
+</div>
+<label for="supplier">Fornecedor</label>
+<select id="supplier">
+</select>
+<p class="form-note">Alterações de saldo são feitas em “Movimentar”, para manter a rastreabilidade.</p>
+<div class="form-actions">
+<button type="button" data-close="#product-dialog">Cancelar</button>
+<button class="primary" id="save-product">Salvar produto</button>
+</div>
+</form>
+</dialog>
+<dialog id="move-dialog">
+<h2>Movimentar estoque</h2>
+<p id="move-name">
+</p>
+<form id="move-form">
+<input id="move-id" type="hidden">
+<label for="move-type">Tipo</label>
+<select id="move-type">
+<option value="in">Entrada</option>
+<option value="out">Saída</option>
+</select>
+<label for="move-quantity">Quantidade</label>
+<input id="move-quantity" type="number" min="1" max="1000000" step="1" required>
+<label for="move-reason">Motivo</label>
+<input id="move-reason" maxlength="200" required placeholder="Compra do fornecedor, perda, ajuste…">
+<div class="form-actions">
+<button type="button" data-close="#move-dialog">Cancelar</button>
+<button class="primary" id="save-move">Registrar</button>
+</div>
+</form>
+</dialog>
+<dialog id="sale-dialog">
+<h2>Nova venda</h2>
+<form id="sale-form">
+<label for="customer">Cliente</label>
+<input id="customer" maxlength="100" placeholder="Consumidor final">
+<label for="sale-product">Produto</label>
+<select id="sale-product">
+</select>
+<label for="sale-quantity">Quantidade</label>
+<input id="sale-quantity" type="number" min="1" step="1" value="1">
+<button type="button" id="add-item">Adicionar item</button>
+<div id="cart">
+</div>
+<div class="item-line">
+<strong>Total</strong>
+<strong id="cart-total">R$ 0,00</strong>
+</div>
+<p class="form-note">O saldo é validado novamente ao concluir. A venda é apenas um registro interno.</p>
+<div class="form-actions">
+<button type="button" data-close="#sale-dialog">Cancelar</button>
+<button class="primary" id="save-sale">Concluir venda</button>
+</div>
+</form>
+</dialog>
+<dialog id="supplier-dialog">
+<h2>Novo fornecedor</h2>
+<form id="supplier-form">
+<label for="supplier-name">Nome</label>
+<input id="supplier-name" required maxlength="100">
+<label for="supplier-contact">Contato / observação</label>
+<input id="supplier-contact" maxlength="160">
+<div class="form-actions">
+<button type="button" data-close="#supplier-dialog">Cancelar</button>
+<button class="primary">Salvar fornecedor</button>
+</div>
+</form>
+</dialog>
+<dialog id="cancel-dialog">
+<h2>Cancelar venda?</h2>
+<p>Os produtos serão devolvidos ao estoque e a venda continuará no histórico como cancelada.</p>
+<div class="form-actions">
+<button data-close="#cancel-dialog">Voltar</button>
+<button class="primary" id="confirm-cancel">Cancelar e devolver ao estoque</button>
+</div>
+</dialog>
+<div id="login" hidden>
+<form class="login-card" id="login-form">
+<div class="brand">
+<span class="brand-icon">▦</span>estoque fácil</div>
+<h2>Acesse seu workspace</h2>
+<label for="password">Senha</label>
+<input type="password" id="password" autocomplete="current-password" required>
+<button class="primary">Entrar</button>
+</form>
+</div>
+<div id="toast" role="status" hidden>
+</div>
+<script type="module" src="/app.js">
+</script>
+</body>
+</html>
